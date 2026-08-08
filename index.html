@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Othman Orders</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/hero.css">
+    <link rel="stylesheet" href="css/categories.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/meals.css">
+    <link rel="stylesheet" href="css/offers.css">
+    <link rel="stylesheet" href="css/modal.css">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cairo:wght@200;300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet"
+    >
+
+    <!-- Font Awesome -->
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    >
+
+    <style>
+        /* تحسين مظهر روابط التصنيفات */
+        .category-card {
+            display: block;
+            text-decoration: none;
+            color: inherit;
+            transition: transform 0.3s ease;
+        }
+
+        .category-card:hover {
+            transform: translateY(-8px);
+        }
+
+        .category-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .category-card h3 {
+            text-align: center;
+            margin-top: 10px;
+            color: #333;
+        }
+
+        .hero-text p {
+            color: #000 !important;
+        }
+
+        /* =============================================
+           خلفية متحركة شفافة
+           ============================================= */
+        .bg-slideshow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .bg-slideshow .bg-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 2s ease-in-out;
+            animation: bgFade 20s infinite;
+        }
+
+        .bg-slideshow .bg-image:nth-child(1) { animation-delay: 0s; }
+        .bg-slideshow .bg-image:nth-child(2) { animation-delay: 5s; }
+        .bg-slideshow .bg-image:nth-child(3) { animation-delay: 10s; }
+        .bg-slideshow .bg-image:nth-child(4) { animation-delay: 15s; }
+
+        @keyframes bgFade {
+            0% { opacity: 0; }
+            8% { opacity: 0.2; }
+            25% { opacity: 0.2; }
+            33% { opacity: 0; }
+            100% { opacity: 0; }
+        }
+
+        .bg-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.75);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .content-wrapper {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* =============================================
+           عجلة الحظ - تصنيفات دائرية ثلاثية الأبعاد
+           ============================================= */
+        .categories-slider-section {
+            padding: 60px 0;
+            background: transparent;
+            overflow: hidden;
+            perspective: 1200px;
+        }
+
+        .categories-slider-container {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .wheel {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            animation: rotateWheel 25s linear infinite;
+        }
+
+        .wheel:hover {
+            animation-play-state: paused;
+        }
+
+        @keyframes rotateWheel {
+            0% { transform: rotateY(0deg); }
+            100% { transform: rotateY(360deg); }
+        }
+
+        .wheel-item {
+            position: absolute;
+            width: 160px;
+            height: 160px;
+            left: 50%;
+            top: 50%;
+            margin-left: -80px;
+            margin-top: -80px;
+            border-radius: 50%;
+            text-align: center;
+            transition: all 0.3s ease;
+            backface-visibility: visible;
+        }
+
+        .wheel-item .circle-img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #c0a86a;
+            box-shadow: 0 8px 25px rgba(192, 168, 106, 0.3);
+            transition: all 0.4s ease;
+        }
+
+        .wheel-item:hover .circle-img {
+            transform: scale(1.08);
+            border-color: #ff6b00;
+            box-shadow: 0 12px 35px rgba(255, 107, 0, 0.4);
+        }
+
+        .wheel-item .cat-label {
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 14px;
+            font-weight: 700;
+            color: #2c1810;
+            white-space: nowrap;
+            background: rgba(255,255,255,0.9);
+            padding: 4px 14px;
+            border-radius: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        /* ===== توزيع العناصر ===== */
+        .wheel-item:nth-child(1) { transform: rotateY(0deg) translateZ(250px); }
+        .wheel-item:nth-child(2) { transform: rotateY(51.4deg) translateZ(250px); }
+        .wheel-item:nth-child(3) { transform: rotateY(102.8deg) translateZ(250px); }
+        .wheel-item:nth-child(4) { transform: rotateY(154.2deg) translateZ(250px); }
+        .wheel-item:nth-child(5) { transform: rotateY(205.6deg) translateZ(250px); }
+        .wheel-item:nth-child(6) { transform: rotateY(257deg) translateZ(250px); }
+        .wheel-item:nth-child(7) { transform: rotateY(308.4deg) translateZ(250px); }
+
+        /* ===== استجابة ===== */
+        @media (max-width: 1024px) {
+            .wheel-item { width: 130px; height: 130px; margin-left: -65px; margin-top: -65px; }
+            .wheel-item:nth-child(1) { transform: rotateY(0deg) translateZ(200px); }
+            .wheel-item:nth-child(2) { transform: rotateY(51.4deg) translateZ(200px); }
+            .wheel-item:nth-child(3) { transform: rotateY(102.8deg) translateZ(200px); }
+            .wheel-item:nth-child(4) { transform: rotateY(154.2deg) translateZ(200px); }
+            .wheel-item:nth-child(5) { transform: rotateY(205.6deg) translateZ(200px); }
+            .wheel-item:nth-child(6) { transform: rotateY(257deg) translateZ(200px); }
+            .wheel-item:nth-child(7) { transform: rotateY(308.4deg) translateZ(200px); }
+            .categories-slider-container { height: 250px; }
+        }
+
+        @media (max-width: 768px) {
+            .wheel-item { width: 100px; height: 100px; margin-left: -50px; margin-top: -50px; }
+            .wheel-item:nth-child(1) { transform: rotateY(0deg) translateZ(150px); }
+            .wheel-item:nth-child(2) { transform: rotateY(51.4deg) translateZ(150px); }
+            .wheel-item:nth-child(3) { transform: rotateY(102.8deg) translateZ(150px); }
+            .wheel-item:nth-child(4) { transform: rotateY(154.2deg) translateZ(150px); }
+            .wheel-item:nth-child(5) { transform: rotateY(205.6deg) translateZ(150px); }
+            .wheel-item:nth-child(6) { transform: rotateY(257deg) translateZ(150px); }
+            .wheel-item:nth-child(7) { transform: rotateY(308.4deg) translateZ(150px); }
+            .categories-slider-container { height: 200px; }
+            .wheel-item .cat-label { font-size: 11px; bottom: -25px; padding: 2px 10px; }
+        }
+
+        @media (max-width: 480px) {
+            .wheel-item { width: 75px; height: 75px; margin-left: -37px; margin-top: -37px; }
+            .wheel-item:nth-child(1) { transform: rotateY(0deg) translateZ(110px); }
+            .wheel-item:nth-child(2) { transform: rotateY(51.4deg) translateZ(110px); }
+            .wheel-item:nth-child(3) { transform: rotateY(102.8deg) translateZ(110px); }
+            .wheel-item:nth-child(4) { transform: rotateY(154.2deg) translateZ(110px); }
+            .wheel-item:nth-child(5) { transform: rotateY(205.6deg) translateZ(110px); }
+            .wheel-item:nth-child(6) { transform: rotateY(257deg) translateZ(110px); }
+            .wheel-item:nth-child(7) { transform: rotateY(308.4deg) translateZ(110px); }
+            .categories-slider-container { height: 150px; }
+            .wheel-item .cat-label { font-size: 9px; bottom: -20px; padding: 2px 6px; }
+        }
+    </style>
+
+</head>
+
+
+<body>
+
+<!-- ===== الخلفية المتغيرة ===== -->
+<div class="bg-slideshow">
+    <div class="bg-image" style="background-image: url('images/شاورما.jpeg');"></div>
+    <div class="bg-image" style="background-image: url('images/بروستد.jpeg');"></div>
+    <div class="bg-image" style="background-image: url('images/برغر 1.jpeg');"></div>
+    <div class="bg-image" style="background-image: url('images/مشاوي.jpeg');"></div>
+</div>
+<div class="bg-overlay"></div>
+
+<!-- ===== محتوى الصفحة ===== -->
+<div class="content-wrapper">
+
+    <!-- =========================
+         الهيدر
+    ========================= -->
+
+    <header class="header">
+
+        <div class="container navbar">
+
+            <div class="logo">
+                <img src="images/logo.jpeg" alt="شعار مطعم عثمان">
+                <h2>Othman Orders</h2>
+            </div>
+
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="index.html" class="active">الرئيسية</a></li>
+                    <li><a href="menu.html">المنيو</a></li>
+                    <li><a href="offers.html">العروض</a></li>
+                    <li><a href="cart.html">السلة 🛒</a></li>
+                    <li><a href="tracking.html">تتبع الطلب</a></li>
+                    <li><a href="contact.html">تواصل معنا</a></li>
+                </ul>
+            </nav>
+
+            <div class="nav-icons">
+                <button class="cart-btn" type="button" onclick="window.location.href='cart.html'">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span>0</span>
+                </button>
+            </div>
+
+        </div>
+
+    </header>
+
+
+
+    <!-- =========================
+         Hero
+    ========================= -->
+
+    <section class="hero">
+
+        <div class="container hero-content">
+
+            <div class="hero-text">
+                <span class="badge">🔥 أفضل عروض اليوم</span>
+                <h1>اطلب أشهى الوجبات من مطعم عثمان</h1>
+                <p>شاورما • بروستد • برجر • مشاوي • أرز<br>توصيل سريع إلى باب منزلك.</p>
+
+                <div class="hero-buttons">
+                    <a href="cart.html" class="order-btn">اطلب الآن</a>
+                    <a href="menu.html" class="menu-btn">تصفح المنيو</a>
+                </div>
+            </div>
+
+            <div class="hero-image">
+                <img src="images/شاورما.jpeg" alt="شاورما مطعم عثمان">
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =========================
+         الأكثر طلبًا
+    ========================= -->
+
+    <section class="meals">
+
+        <div class="container">
+
+            <h2 class="section-title">الأكثر طلبًا</h2>
+
+            <div class="meals-grid" id="mealsContainer">
+                <!-- JavaScript سيضع الوجبات هنا -->
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =========================
+         عجلة الحظ - تصنيفات دائرية ثلاثية الأبعاد
+    ========================= -->
+
+    <section class="categories-slider-section">
+
+        <div class="container">
+
+            <h2 class="section-title" style="margin-bottom:10px;">تصفح حسب التصنيف</h2>
+            <p style="text-align:center; color:#888; margin-bottom:20px; font-size:16px;">
+                🎡 عجلة الأطباق الشهية
+            </p>
+
+            <div class="categories-slider-container">
+
+                <div class="wheel" id="wheel">
+
+                    <!-- شاورما -->
+                    <div class="wheel-item">
+                        <a href="menu.html?category=شاورما">
+                            <img src="images/شاورما.jpeg" alt="شاورما" class="circle-img">
+                            <span class="cat-label">شاورما</span>
+                        </a>
+                    </div>
+
+                    <!-- بروستد -->
+                    <div class="wheel-item">
+                        <a href="menu.html?category=بروستد">
+                            <img src="images/بروستد.jpeg" alt="بروستد" class="circle-img">
+                            <span class="cat-label">بروستد</span>
+                        </a>
+                    </div>
+
+                    <!-- كرسبي -->
+                    <div class="wheel-item">
+                        <a href="menu.html?category=كرسبي">
+                            <img src="images/كرسبي.jpeg" alt="كرسبي" class="circle-img">
+                            <span class="cat-label">كرسبي</span>
+                        </a>
+                    </div>
+
+                    <!-- برغر -->
+                    <div class="wheel-item">
+                        <a href="menu.html?category=برغر">
+                            <img src="images/برغر 1.jpeg" alt="برغر" class="circle-img">
+                            <span class="cat-label">برغر</span>
+                        </a>
+                    </div>
+
+                    <!-- زنجر -->
+                    <div class="wheel-item">
+                        <a href="menu.html?category=زنجر">
+                            <img src="images/زنجر.jpeg" alt="زنجر" class="circle-img">
+                            <span class="cat-label">زنجر</span>
+                        </a>
+                    </div>
+
+                    <!-- مشاوي -->
+                    <div class="wheel-item">
+                        <a href="menu.html?category=مشاوي">
+                            <img src="images/مشاوي.jpeg" alt="مشاوي" class="circle-img">
+                            <span class="cat-label">مشاوي</span>
+                        </a>
+                    </div>
+
+                    <!-- الأرز -->
+                    <div class="wheel-item">
+                        <a href="menu.html?category=الأرز">
+                            <img src="images/منسف.jpeg" alt="الأرز" class="circle-img">
+                            <span class="cat-label">الأرز</span>
+                        </a>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =========================
+         العروض
+    ========================= -->
+
+    <section class="offers">
+
+        <div class="container">
+
+            <div class="offer-box">
+
+                <div class="offer-text">
+                    <button type="button" onclick="window.location.href='cart.html'">اطلب الآن</button>
+                </div>
+
+                <div class="offer-image">
+                    <!-- صورة العرض إن وجدت -->
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =========================
+         نافذة الوجبة
+    ========================= -->
+
+    <div class="meal-modal" id="mealModal">
+
+        <div class="modal-content">
+
+            <button class="close-modal" id="closeModal" type="button">✖</button>
+
+            <div class="modal-image">
+                <img id="modalImage" src="" alt="">
+            </div>
+
+            <div class="modal-info">
+                <h2 id="modalTitle"></h2>
+                <p id="modalDescription"></p>
+                <h3 id="modalPrice"></h3>
+            </div>
+
+        </div>
+
+    </div>
+
+</div> <!-- نهاية content-wrapper -->
+
+
+<!-- =========================
+     JavaScript
+========================= -->
+
+<script>
+    // =============================================
+    // 1. تحديث عدد السلة
+    // =============================================
+
+    function updateCartCount() {
+        const cartCountSpan = document.querySelector('.cart-btn span');
+        if (!cartCountSpan) return;
+
+        if (typeof cart !== 'undefined' && cart.length > 0) {
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            cartCountSpan.textContent = totalItems;
+        } else {
+            cartCountSpan.textContent = '0';
+        }
+    }
+
+    setTimeout(updateCartCount, 500);
+    setInterval(updateCartCount, 5000);
+
+    // =============================================
+    // 2. التحكم بعجلة الحظ
+    // =============================================
+
+    const wheel = document.getElementById('wheel');
+
+    if (wheel) {
+        wheel.addEventListener('mouseenter', () => {
+            wheel.style.animationPlayState = 'paused';
+        });
+
+        wheel.addEventListener('mouseleave', () => {
+            wheel.style.animationPlayState = 'running';
+        });
+
+        wheel.addEventListener('touchstart', () => {
+            wheel.style.animationPlayState = 'paused';
+        });
+
+        wheel.addEventListener('touchend', () => {
+            setTimeout(() => {
+                wheel.style.animationPlayState = 'running';
+            }, 3000);
+        });
+    }
+</script>
+
+<!-- ملفات JavaScript الخارجية -->
+<script src="./js/meals.js"></script>
+<script src="./js/cart.js"></script>
+<script src="./js/script.js"></script>
+
+</body>
+
+</html>
